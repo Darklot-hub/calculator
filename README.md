@@ -1,16 +1,112 @@
-# React + Vite
+Классический калькулятор с базовыми операциями, разработанный на React. Проект демонстрирует чистую архитектуру состояния, динамический рендеринг элементов из массивов данных и продуманную обработку пользовательского ввода.
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+**Функциональность**
+Приложение поддерживает работу с целыми числами и выполняет две базовые операции:
 
-Currently, two official plugins are available:
+Сложение — сложение двух целых чисел
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+Вычитание — вычитание второго числа из первого
 
-## React Compiler
+Получение результата — вычисление и отображение результата
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Сброс (C) — полная очистка калькулятора
 
-## Expanding the ESLint configuration
+**Особенности интерфейса**
+Дисплей отображает текущее состояние: первый операнд, оператор и второй операнд в реальном времени
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Все цифровые кнопки (0-9) генерируются динамически из массива NUMS
+
+Кнопки операций (+, -, =, C) также генерируются из массива объектов operations
+
+После нажатия = цвет текста на дисплее меняется (добавляется класс result), визуально сигнализируя, что отображается результат
+
+При последующем нажатии любой цифры или операции цвет возвращается к исходному, позволяя продолжить вычисления
+
+**Технологии**
+React 18+ — функциональные компоненты и хуки
+
+Hooks: useState для управления состоянием
+
+CSS-модули (App.module.css) — изолированная стилизация компонентов
+
+JavaScript (ES6+) — современный синтаксис, методы массивов (map), деструктуризация
+
+**Состояние приложения (State Management)**
+В приложении используется четыре ключевых состояния:
+
+**Состояние**	     **Назначение**
+operand1	         Хранит первый операнд (число) в виде строки
+operator	         Хранит выбранный оператор: "+" или "-"
+operand2	         Хранит второй операнд (число) в виде строки
+isResult	         Флаг, указывающий, отображается ли результат (меняет цвет)
+
+**Логика работы**
+**Ввод цифр (handleNumberClick)**
+1)При нажатии на цифру флаг isResult сбрасывается (false)
+
+2)Если оператор ещё не выбран (!operator), цифра добавляется к operand1
+
+3)Если оператор выбран, цифра добавляется к operand2
+
+4)Защита от множественных нулей: если текущее значение "0" и нажата "0" — добавление не происходит
+
+**Выбор операции (handleOperationClick)**
+1) + или -: Если первый операнд существует, устанавливается соответствующий оператор
+
+2) C (сброс): Все состояния очищаются, isResult = false
+
+3) = (вычисление):
+- Проверяется наличие первого операнда, оператора и второго операнда
+- Значения преобразуются в целые числа через parseInt
+- Выполняется соответствующая операция
+- Результат сохраняется в operand1, оператор и второй операнд очищаются
+- Устанавливается isResult = true (меняется цвет дисплея)
+- Отображение (displayValue)
+- Дисплей формируется как конкатенация:
+  ${operand1}${operator}${operand2}
+- Если все значения пустые, отображается "0".
+
+**Структура проекта**
+text
+calculator/
+├── public/
+├── src/
+│   ├── App.js                # Основной компонент со всей логикой
+│   ├── App.module.css         # Стили (CSS-модули)
+│   └── index.js               # Точка входа
+├── package.json
+└── README.md
+
+**Детали реализации**
+**Массивы данных**
+В соответствии с заданием (и его усложнением), все кнопки генерируются из массивов:
+const NUMS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
+
+const operations = [
+  { symbol: "C", action: "clear" },
+  { symbol: "+", action: "add" },
+  { symbol: "-", action: "subtract" },
+  { symbol: "=", action: "calculate" },
+];
+
+**Защита от некорректного ввода**
+Проверка на повторный ноль: if (operand1 === "0" && num === "0") return;
+
+Проверка наличия операндов перед операциями
+
+Преобразование только через parseInt (работа только с целыми числами)
+
+**Возможные улучшения (To-Do)**
+✅ Реализовано: все кнопки генерируются из массивов
+
+⬜ Добавить операции умножения и деления
+
+⬜ Поддержка отрицательных чисел
+
+⬜ Обработка ввода с клавиатуры
+
+⬜ Добавить историю вычислений
+
+⬜ Улучшить обработку длинных чисел (перенос на дисплее)
+
+Добавить историю вычислений.
